@@ -1,0 +1,315 @@
+/* BaseDois · basedois.com
+   Marca "10": só preto (0) e branco (1), Space Grotesk.
+   Os tokens abaixo controlam tudo: cor, tipo, espaço e movimento. */
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("../fonts/space-grotesk-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Cor: as duas da marca. Tons intermediários são branco com transparência. */
+  --c-0: #000;
+  --c-1: #fff;
+  --bg: var(--c-0);
+  --ink: var(--c-1);
+  --ink-soft: rgb(255 255 255 / 0.74);
+  --ink-mute: rgb(255 255 255 / 0.56);
+  --line: rgb(255 255 255 / 0.22);
+  --line-strong: rgb(255 255 255 / 0.5);
+
+  /* Tipo */
+  --font: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-title: clamp(2.75rem, 1rem + 7.4vw, 7.75rem);
+  --fs-sub: clamp(1.0625rem, 0.96rem + 0.45vw, 1.375rem);
+  --fs-small: 0.8125rem;
+
+  /* Espaço */
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --gap-logo: clamp(2.25rem, 7vh, 4.5rem);
+  --gap-sub: clamp(1.25rem, 3vh, 2rem);
+  --logo-w: clamp(168px, 96px + 12vw, 248px);
+  --radius-pill: 999px;
+
+  /* Movimento */
+  --motion: 1; /* 0 remove o deslocamento das entradas */
+  --rise: calc(16px * var(--motion));
+  --dur-feedback: 160ms;
+  --dur-state: 320ms;
+  --dur-reveal: 760ms;
+  --dur-ambient: 1600ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0;
+    --dur-reveal: 240ms;
+    --dur-ambient: 240ms;
+  }
+}
+
+/* Base */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+::selection {
+  background: var(--c-1);
+  color: var(--c-0);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Campo de bits (canvas criado pelo site.js) */
+
+.bitfield {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* Altura estável no celular: não muda quando a barra do navegador some. */
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-ambient) var(--ease-out);
+}
+
+.bitfield.is-ready {
+  opacity: 1;
+}
+
+/* Layout */
+
+.page {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: var(--gutter);
+  padding-bottom: max(var(--gutter), env(safe-area-inset-bottom));
+}
+
+.hero {
+  align-self: center;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-block: var(--gap-logo);
+}
+
+.hero__logo {
+  width: var(--logo-w);
+  margin-bottom: var(--gap-logo);
+}
+
+.hero__title {
+  margin: 0;
+  max-inline-size: 11.5ch;
+  font-size: var(--fs-title);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.hero__sub {
+  margin: var(--gap-sub) 0 0;
+  font-size: var(--fs-sub);
+  font-weight: 400;
+  color: var(--ink-soft);
+  letter-spacing: -0.005em;
+}
+
+/* Cursor de terminal: pisca algumas vezes e fica aceso (menos de 5 s). */
+.caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1.05em;
+  margin-left: 0.18em;
+  vertical-align: -0.17em;
+  background: currentColor;
+  animation: caret 1s steps(1, end) 4 both;
+  animation-delay: 1.4s;
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Rodapé */
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  font-size: var(--fs-small);
+  color: var(--ink-mute);
+}
+
+.footer__copy {
+  margin: 0;
+}
+
+.motion-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 36px;
+  padding: 0 0.95em;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-mute);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color var(--dur-feedback) var(--ease-out),
+    border-color var(--dur-feedback) var(--ease-out);
+}
+
+.motion-toggle:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.motion-toggle:active {
+  transform: translateY(calc(1px * var(--motion)));
+}
+
+.motion-toggle[hidden] {
+  display: none;
+}
+
+.motion-toggle__bit {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+@media (max-width: 34rem) {
+  .footer {
+    flex-direction: column-reverse;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* Entradas: só com JS ativo, para o conteúdo nunca depender de animação. */
+
+.js .reveal {
+  opacity: 0;
+  transform: translateY(var(--rise));
+  animation: reveal var(--dur-reveal) var(--ease-out) forwards;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes reveal {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Decodificação do título: cada letra começa como 0 ou 1. */
+
+.decode__char {
+  position: relative;
+}
+
+.decode__char[data-bit] {
+  color: transparent;
+}
+
+.decode__char[data-bit]::after {
+  content: attr(data-bit);
+  position: absolute;
+  inset: 0 auto auto 50%;
+  transform: translateX(-50%);
+  /* line-height normal alinha o dígito à linha de base da letra que ele cobre */
+  line-height: normal;
+  letter-spacing: 0;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.decode__char.is-set {
+  animation: settle var(--dur-state) var(--ease-out);
+}
+
+@keyframes settle {
+  from {
+    opacity: 0.3;
+  }
+}
+
+.decode__word {
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Tudo aparece junto, num fade curto, sem escalonar. */
+  .js .reveal {
+    animation-delay: 0ms;
+  }
+
+  .caret {
+    animation: none;
+  }
+}

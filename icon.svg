@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="BaseDois"><title>BaseDois</title>
+<rect width="256" height="256" rx="48" fill="#000"/>
+<g transform="translate(25.6 25.6) scale(0.8)"><path fill="#fff" d="M79.5,25.5 L79.5,230.5 L42.5,230.5 L42.5,68.38 L12.5,98.38 L12.5,54.62 L41.62,25.5 Z"/>
+<path fill="#fff" fill-rule="evenodd" d="M175,96.5 A68.5,68.5 0 1 1 175,233.5 A68.5,68.5 0 1 1 175,96.5 Z M175,135.5 A29.5,29.5 0 1 0 175,194.5 A29.5,29.5 0 1 0 175,135.5 Z"/></g>
+</svg>
